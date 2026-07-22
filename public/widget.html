@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Financial Calculators</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7f8fb;
+        --panel: #ffffff;
+        --ink: #172033;
+        --muted: #667085;
+        --line: #d8dee9;
+        --accent: #1f7a68;
+        --accent-strong: #155f51;
+        --blue: #4f6fad;
+        --orange: #c76f3a;
+        --violet: #8b5fbf;
+        --warn: #8a5a00;
+        --soft: #eaf4f1;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      main {
+        display: grid;
+        gap: 16px;
+        padding: 16px;
+      }
+
+      header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 20px;
+        font-weight: 720;
+      }
+
+      h2 {
+        font-size: 14px;
+        font-weight: 680;
+      }
+
+      .disclaimer {
+        max-width: 42rem;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .tabs {
+        display: inline-grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px;
+        width: min(100%, 360px);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        padding: 4px;
+      }
+
+      .tab {
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 8px 10px;
+      }
+
+      .tab[aria-selected="true"] {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(280px, 1fr) minmax(280px, 0.9fr);
+        gap: 16px;
+      }
+
+      .panel {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        padding: 14px;
+      }
+
+      .controls,
+      .summary {
+        display: grid;
+        gap: 12px;
+      }
+
+      .control {
+        display: grid;
+        gap: 7px;
+      }
+
+      .control-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 640;
+      }
+
+      output {
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+
+      .hero-number {
+        border-radius: 8px;
+        background: var(--soft);
+        padding: 14px;
+      }
+
+      .hero-number span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .hero-number strong {
+        display: block;
+        margin-top: 4px;
+        color: var(--accent-strong);
+        font-size: 32px;
+        font-weight: 760;
+        line-height: 1.05;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .metric {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+      }
+
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 17px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .bar {
+        display: grid;
+        gap: 7px;
+      }
+
+      .bar-track {
+        display: flex;
+        width: 100%;
+        height: 14px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #edf0f5;
+      }
+
+      .bar-track span {
+        min-width: 2px;
+      }
+
+      .bar-a {
+        background: var(--accent);
+      }
+
+      .bar-b {
+        background: var(--blue);
+      }
+
+      .bar-c {
+        background: var(--orange);
+      }
+
+      .bar-d {
+        background: var(--violet);
+      }
+
+      .legend {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 10px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .legend span::before {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        margin-right: 6px;
+        border-radius: 999px;
+        content: "";
+      }
+
+      .label-a::before {
+        background: var(--accent);
+      }
+
+      .label-b::before {
+        background: var(--blue);
+      }
+
+      .label-c::before {
+        background: var(--orange);
+      }
+
+      .label-d::before {
+        background: var(--violet);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      th,
+      td {
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+
+      th {
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .note {
+        border: 1px solid #f0d38a;
+        border-radius: 8px;
+        background: #fff8e6;
+        color: var(--warn);
+        padding: 10px;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      @media (max-width: 760px) {
+        main {
+          padding: 12px;
+        }
+
+        header,
+        .layout {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+
+        .metrics,
+        .legend {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Financial Calculators</h1>
+          <p class="disclaimer" id="disclaimer">
+            Educational estimate only. This is not financial, lending, tax, or legal advice.
+          </p>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="Calculator type">
+        <button class="tab" id="mortgageTab" type="button" aria-selected="true">Mortgage</button>
+        <button class="tab" id="autoTab" type="button" aria-selected="false">Auto Loan</button>
+      </nav>
+
+      <section class="layout" aria-label="Financial calculator">
+        <form class="panel controls" id="controls"></form>
+
+        <section class="panel summary" aria-label="Estimate results">
+          <div class="hero-number">
+            <span id="heroLabel">Total monthly payment</span>
+            <strong id="totalMonthlyPayment">$0</strong>
+          </div>
+          <div class="metrics">
+            <div class="metric">
+              <span id="metricOneLabel">Loan amount</span>
+              <strong id="metricOne">$0</strong>
+            </div>
+            <div class="metric">
+              <span>Total interest</span>
+              <strong id="totalInterest">$0</strong>
+            </div>
+            <div class="metric">
+              <span>Payoff</span>
+              <strong id="payoff">0 years</strong>
+            </div>
+            <div class="metric">
+              <span>Total cost</span>
+              <strong id="totalCost">$0</strong>
+            </div>
+          </div>
+
+          <div class="bar" aria-label="Payment breakdown">
+            <div class="bar-track">
+              <span class="bar-a" id="barA"></span>
+              <span class="bar-b" id="barB"></span>
+              <span class="bar-c" id="barC"></span>
+              <span class="bar-d" id="barD"></span>
+            </div>
+            <div class="legend">
+              <span class="label-a" id="labelA">Principal & interest</span>
+              <span class="label-b" id="labelB">Tax</span>
+              <span class="label-c" id="labelC">Insurance</span>
+              <span class="label-d" id="labelD">Other</span>
+            </div>
+          </div>
+
+          <div>
+            <h2 id="snapshotTitle">Amortization snapshot</h2>
+            <table>
+              <thead>
+                <tr id="snapshotHead"></tr>
+              </thead>
+              <tbody id="snapshotRows"></tbody>
+            </table>
+          </div>
+
+          <p class="note" id="note">
+            Estimates assume a fixed-rate loan. Actual offers and costs can vary.
+          </p>
+        </section>
+      </section>
+    </main>
+
+    <script>
+      const disclaimer =
+        "Educational estimate only. This is not financial, lending, tax, or legal advice.";
+
+      const configs = {
+        mortgage: {
+          tab: "mortgageTab",
+          defaults: {
+            homePrice: 450000,
+            downPayment: 90000,
+            annualInterestRatePct: 6.5,
+            loanTermYears: 30,
+            propertyTaxAnnual: 7200,
+            homeownersInsuranceAnnual: 1800,
+            hoaMonthly: 0,
+            pmiMonthly: 0,
+            extraPaymentMonthly: 0
+          },
+          fields: [
+            ["homePrice", "Home price", "currency", 75000, 1500000, 5000],
+            ["downPayment", "Down payment", "currency", 0, 500000, 5000],
+            ["annualInterestRatePct", "Interest rate", "percent", 0, 12, 0.125],
+            ["loanTermYears", "Loan term", "years", 5, 40, 5],
+            ["propertyTaxAnnual", "Annual property tax", "currency", 0, 40000, 250],
+            ["homeownersInsuranceAnnual", "Annual insurance", "currency", 0, 12000, 100],
+            ["hoaMonthly", "HOA monthly", "currency", 0, 1500, 25],
+            ["pmiMonthly", "PMI monthly", "currency", 0, 1500, 25],
+            ["extraPaymentMonthly", "Extra monthly payment", "currency", 0, 3000, 25]
+          ]
+        },
+        autoLoan: {
+          tab: "autoTab",
+          defaults: {
+            vehiclePrice: 42000,
+            downPayment: 5000,
+            tradeInValue: 0,
+            annualInterestRatePct: 7.25,
+            loanTermMonths: 60,
+            salesTaxPct: 6.25,
+            fees: 900,
+            extraPaymentMonthly: 0
+          },
+          fields: [
+            ["vehiclePrice", "Vehicle price", "currency", 5000, 150000, 500],
+            ["downPayment", "Down payment", "currency", 0, 50000, 500],
+            ["tradeInValue", "Trade-in value", "currency", 0, 80000, 500],
+            ["annualInterestRatePct", "Interest rate", "percent", 0, 25, 0.125],
+            ["loanTermMonths", "Loan term", "months", 12, 120, 6],
+            ["salesTaxPct", "Sales tax", "percent", 0, 15, 0.125],
+            ["fees", "Fees", "currency", 0, 10000, 100],
+            ["extraPaymentMonthly", "Extra monthly payment", "currency", 0, 2000, 25]
+          ]
+        }
+      };
+
+      const currencyFormatter = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+      const preciseCurrencyFormatter = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 2
+      });
+
+      let mode = detectInitialMode();
+
+      function currency(value) {
+        return currencyFormatter.format(value || 0);
+      }
+
+      function preciseCurrency(value) {
+        return preciseCurrencyFormatter.format(value || 0);
+      }
+
+      function percent(value) {
+        return `${Number(value || 0).toFixed(3).replace(/0+$/, "").replace(/\.$/, "")}%`;
+      }
+
+      function readHostInput() {
+        const toolInput = window.openai && window.openai.toolInput;
+        return toolInput && typeof toolInput === "object" ? toolInput : {};
+      }
+
+      function readHostOutput() {
+        const toolOutput = window.openai && window.openai.toolOutput;
+        return toolOutput && typeof toolOutput === "object" ? toolOutput : null;
+      }
+
+      function detectInitialMode() {
+        const output = readHostOutput();
+        const input = readHostInput();
+        if (output && output.calculatorType === "autoLoan") return "autoLoan";
+        if ("vehiclePrice" in input || "loanTermMonths" in input) return "autoLoan";
+        return "mortgage";
+      }
+
+      function normalize(modeName, input) {
+        return {
+          ...configs[modeName].defaults,
+          ...Object.fromEntries(
+            Object.keys(configs[modeName].defaults).map((field) => [
+              field,
+              Number(input[field] ?? configs[modeName].defaults[field])
+            ])
+          )
+        };
+      }
+
+      function monthlyPayment(principal, monthlyRate, count) {
+        if (monthlyRate === 0) return principal / count;
+        const growth = Math.pow(1 + monthlyRate, count);
+        return (principal * monthlyRate * growth) / (growth - 1);
+      }
+
+      function calculateMortgage(input) {
+        const loanAmount = Math.max(input.homePrice - input.downPayment, 0);
+        const months = input.loanTermYears * 12;
+        const monthlyRate = input.annualInterestRatePct / 100 / 12;
+        const scheduledPi = monthlyPayment(loanAmount, monthlyRate, months);
+        const taxMonthly = input.propertyTaxAnnual / 12;
+        const insuranceMonthly = input.homeownersInsuranceAnnual / 12;
+        const totalMonthlyPayment =
+          scheduledPi +
+          taxMonthly +
+          insuranceMonthly +
+          input.hoaMonthly +
+          input.pmiMonthly +
+          input.extraPaymentMonthly;
+
+        let balance = loanAmount;
+        let totalInterest = 0;
+        let payoffMonths = 0;
+        let yearPrincipal = 0;
+        let yearInterest = 0;
+        const amortizationSummary = [];
+
+        while (balance > 0.005 && payoffMonths < months) {
+          payoffMonths += 1;
+          const interest = balance * monthlyRate;
+          const principal = Math.min(
+            balance,
+            Math.max(scheduledPi + input.extraPaymentMonthly - interest, 0)
+          );
+          balance -= principal;
+          totalInterest += interest;
+          yearPrincipal += principal;
+          yearInterest += interest;
+
+          if (payoffMonths % 12 === 0 || balance <= 0.005) {
+            amortizationSummary.push({
+              year: Math.ceil(payoffMonths / 12),
+              principalPaid: yearPrincipal,
+              interestPaid: yearInterest,
+              endingBalance: Math.max(balance, 0)
+            });
+            yearPrincipal = 0;
+            yearInterest = 0;
+          }
+        }
+
+        const recurring = taxMonthly + insuranceMonthly + input.hoaMonthly + input.pmiMonthly;
+        return {
+          calculatorType: "mortgage",
+          loanAmount,
+          principalAndInterestMonthly: scheduledPi,
+          taxMonthly,
+          insuranceMonthly,
+          hoaMonthly: input.hoaMonthly,
+          pmiMonthly: input.pmiMonthly,
+          extraPaymentMonthly: input.extraPaymentMonthly,
+          totalMonthlyPayment,
+          totalInterest,
+          totalCost: input.downPayment + (scheduledPi + input.extraPaymentMonthly) * payoffMonths + recurring * months,
+          payoffMonths,
+          payoffYears: payoffMonths / 12,
+          amortizationSummary,
+          disclaimer
+        };
+      }
+
+      function calculateAutoLoan(input) {
+        const salesTax = input.vehiclePrice * (input.salesTaxPct / 100);
+        const amountFinanced = Math.max(
+          input.vehiclePrice + salesTax + input.fees - input.downPayment - input.tradeInValue,
+          0
+        );
+        const monthlyRate = input.annualInterestRatePct / 100 / 12;
+        const baseMonthlyPayment = monthlyPayment(amountFinanced, monthlyRate, input.loanTermMonths);
+
+        let balance = amountFinanced;
+        let totalInterest = 0;
+        let payoffMonths = 0;
+        const amortizationSummary = [];
+
+        while (balance > 0.005 && payoffMonths < input.loanTermMonths) {
+          payoffMonths += 1;
+          const interest = balance * monthlyRate;
+          const principal = Math.min(
+            balance,
+            Math.max(baseMonthlyPayment + input.extraPaymentMonthly - interest, 0)
+          );
+          balance -= principal;
+          totalInterest += interest;
+
+          if (payoffMonths <= 12 || payoffMonths % 12 === 0 || balance <= 0.005) {
+            amortizationSummary.push({
+              month: payoffMonths,
+              principalPaid: principal,
+              interestPaid: interest,
+              endingBalance: Math.max(balance, 0)
+            });
+          }
+        }
+
+        return {
+          calculatorType: "autoLoan",
+          amountFinanced,
+          salesTax,
+          loanPrincipal: amountFinanced,
+          baseMonthlyPayment,
+          extraPaymentMonthly: input.extraPaymentMonthly,
+          totalMonthlyPayment: baseMonthlyPayment + input.extraPaymentMonthly,
+          totalInterest,
+          totalCost:
+            input.downPayment +
+            input.tradeInValue +
+            (baseMonthlyPayment + input.extraPaymentMonthly) * payoffMonths,
+          payoffMonths,
+          payoffYears: payoffMonths / 12,
+          amortizationSummary,
+          disclaimer
+        };
+      }
+
+      function formatValue(type, value) {
+        if (type === "currency") return currency(value);
+        if (type === "percent") return percent(value);
+        if (type === "years") return `${value} years`;
+        if (type === "months") return `${value} months`;
+        return String(value);
+      }
+
+      function renderControls(input) {
+        const controls = document.getElementById("controls");
+        controls.innerHTML = configs[mode].fields
+          .map(
+            ([field, label, type, min, max, step]) => `
+              <div class="control">
+                <div class="control-row">
+                  <label for="${field}">${label}</label>
+                  <output id="${field}Value">${formatValue(type, input[field])}</output>
+                </div>
+                <input id="${field}" type="range" min="${min}" max="${max}" step="${step}" value="${input[field]}" />
+              </div>
+            `
+          )
+          .join("");
+
+        configs[mode].fields.forEach(([field]) => {
+          document.getElementById(field).addEventListener("input", () => {
+            const next = currentInput();
+            render(next, mode === "autoLoan" ? calculateAutoLoan(next) : calculateMortgage(next));
+          });
+        });
+      }
+
+      function currentInput() {
+        const input = Object.fromEntries(
+          configs[mode].fields.map(([field]) => [field, Number(document.getElementById(field).value)])
+        );
+        return normalize(mode, input);
+      }
+
+      function setBars(parts) {
+        const total = Math.max(
+          parts.reduce((sum, part) => sum + part.value, 0),
+          1
+        );
+        ["A", "B", "C", "D"].forEach((suffix, index) => {
+          const part = parts[index] || { label: "", value: 0 };
+          document.getElementById(`bar${suffix}`).style.width = `${(part.value / total) * 100}%`;
+          document.getElementById(`label${suffix}`).textContent = `${part.label} ${preciseCurrency(part.value)}`;
+        });
+      }
+
+      function renderMortgage(input, result) {
+        document.getElementById("heroLabel").textContent = "Total monthly payment";
+        document.getElementById("metricOneLabel").textContent = "Loan amount";
+        document.getElementById("metricOne").textContent = currency(result.loanAmount);
+        document.getElementById("totalInterest").textContent = currency(result.totalInterest);
+        document.getElementById("payoff").textContent = `${Number(result.payoffYears).toFixed(1)} years`;
+        document.getElementById("totalCost").textContent = currency(result.totalCost);
+        document.getElementById("totalMonthlyPayment").textContent = preciseCurrency(
+          result.totalMonthlyPayment
+        );
+        setBars([
+          { label: "Principal & interest", value: result.principalAndInterestMonthly },
+          { label: "Tax", value: result.taxMonthly },
+          { label: "Insurance", value: result.insuranceMonthly },
+          {
+            label: "HOA/PMI/extra",
+            value: result.hoaMonthly + result.pmiMonthly + result.extraPaymentMonthly
+          }
+        ]);
+        document.getElementById("snapshotTitle").textContent = "Amortization snapshot";
+        document.getElementById("snapshotHead").innerHTML =
+          "<th>Year</th><th>Principal</th><th>Interest</th><th>Balance</th>";
+        document.getElementById("snapshotRows").innerHTML = result.amortizationSummary
+          .filter((row, index) => index < 5 || index === result.amortizationSummary.length - 1)
+          .map(
+            (row) => `
+              <tr>
+                <td>${row.year}</td>
+                <td>${currency(row.principalPaid)}</td>
+                <td>${currency(row.interestPaid)}</td>
+                <td>${currency(row.endingBalance)}</td>
+              </tr>
+            `
+          )
+          .join("");
+        document.getElementById("note").textContent =
+          "Mortgage estimates assume a fixed-rate loan. Taxes, insurance, HOA, and PMI can change over time.";
+      }
+
+      function renderAutoLoan(input, result) {
+        document.getElementById("heroLabel").textContent = "Estimated monthly auto payment";
+        document.getElementById("metricOneLabel").textContent = "Amount financed";
+        document.getElementById("metricOne").textContent = currency(result.amountFinanced);
+        document.getElementById("totalInterest").textContent = currency(result.totalInterest);
+        document.getElementById("payoff").textContent = `${result.payoffMonths} months`;
+        document.getElementById("totalCost").textContent = currency(result.totalCost);
+        document.getElementById("totalMonthlyPayment").textContent = preciseCurrency(
+          result.totalMonthlyPayment
+        );
+        setBars([
+          { label: "Base payment", value: result.baseMonthlyPayment },
+          { label: "Extra", value: result.extraPaymentMonthly },
+          { label: "Sales tax", value: result.salesTax / Math.max(result.payoffMonths, 1) },
+          { label: "Fees", value: input.fees / Math.max(result.payoffMonths, 1) }
+        ]);
+        document.getElementById("snapshotTitle").textContent = "Payoff snapshot";
+        document.getElementById("snapshotHead").innerHTML =
+          "<th>Month</th><th>Principal</th><th>Interest</th><th>Balance</th>";
+        document.getElementById("snapshotRows").innerHTML = result.amortizationSummary
+          .filter((row, index) => index < 8 || index === result.amortizationSummary.length - 1)
+          .map(
+            (row) => `
+              <tr>
+                <td>${row.month}</td>
+                <td>${currency(row.principalPaid)}</td>
+                <td>${currency(row.interestPaid)}</td>
+                <td>${currency(row.endingBalance)}</td>
+              </tr>
+            `
+          )
+          .join("");
+        document.getElementById("note").textContent =
+          "Auto loan estimates assume a fixed-rate loan. Dealer fees, taxes, rebates, registration, and insurance may vary.";
+      }
+
+      function render(input, hostOutput) {
+        const output =
+          hostOutput ||
+          (mode === "autoLoan" ? calculateAutoLoan(input) : calculateMortgage(input));
+        document.getElementById("disclaimer").textContent = output.disclaimer || disclaimer;
+        renderControls(input);
+        document.getElementById("mortgageTab").setAttribute("aria-selected", String(mode === "mortgage"));
+        document.getElementById("autoTab").setAttribute("aria-selected", String(mode === "autoLoan"));
+
+        if (mode === "autoLoan") {
+          renderAutoLoan(input, output);
+        } else {
+          renderMortgage(input, output);
+        }
+      }
+
+      function renderFromHost() {
+        const hostOutput = readHostOutput();
+        mode = hostOutput && hostOutput.calculatorType === "autoLoan" ? "autoLoan" : detectInitialMode();
+        const input = normalize(mode, readHostInput());
+        render(input, hostOutput && hostOutput.calculatorType === mode ? hostOutput : null);
+      }
+
+      document.getElementById("mortgageTab").addEventListener("click", () => {
+        mode = "mortgage";
+        const input = normalize(mode, {});
+        render(input, calculateMortgage(input));
+      });
+      document.getElementById("autoTab").addEventListener("click", () => {
+        mode = "autoLoan";
+        const input = normalize(mode, {});
+        render(input, calculateAutoLoan(input));
+      });
+
+      renderFromHost();
+      window.addEventListener("openai:set_globals", renderFromHost);
+    </script>
+  </body>
+</html>
